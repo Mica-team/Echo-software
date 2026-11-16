@@ -132,31 +132,36 @@ void bluetoothLoop()
     // --------------------------------------------------------
     // Non-blocking Bluetooth command reader
     // --------------------------------------------------------
-    while (SerialBT.available())
+    static String rxBuffer = "";
+
+    while (SerialBT.available() && command.length() == 0)
     {
         const char c =
             static_cast<char>(SerialBT.read());
 
         if (c == '\n' || c == '\r')
         {
-            if (command.length() > 0)
+            if (rxBuffer.length() > 0)
             {
+                command = rxBuffer;
                 command.trim();
+                rxBuffer = "";
 
-                Serial.print(
-                    "Bluetooth command: "
-                );
-                Serial.println(command);
+                if (command.length() > 0)
+                {
+                    Serial.print("Bluetooth command: ");
+                    Serial.println(command);
+                }
             }
         }
         else
         {
-            command += c;
+            rxBuffer += c;
 
             // Prevent malformed input from filling RAM.
-            if (command.length() > 128)
+            if (rxBuffer.length() > 128)
             {
-                command = "";
+                rxBuffer = "";
             }
         }
     }

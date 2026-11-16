@@ -41,10 +41,6 @@ void faceSetup()
 void happyFace()
 {
     display.clearDisplay();
-    display.display();
-delay(5);
-
-display.clearDisplay();
 
     // Eyes
     display.fillCircle(40, 24, 6, SSD1306_WHITE);
@@ -60,10 +56,6 @@ display.clearDisplay();
 void idleFace()
 {
     display.clearDisplay();
-    display.display();
-delay(5);
-
-display.clearDisplay();
 
     display.fillCircle(40, 24, 6, SSD1306_WHITE);
     display.fillCircle(88, 24, 6, SSD1306_WHITE);
@@ -74,10 +66,6 @@ display.clearDisplay();
 void sleepFace()
 {
     display.clearDisplay();
-    display.display();
-delay(5);
-
-display.clearDisplay();
 
     display.drawLine(35, 24, 45, 24, SSD1306_WHITE);
     display.drawLine(83, 24, 93, 24, SSD1306_WHITE);

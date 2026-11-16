@@ -67,6 +67,7 @@ static void handleBluetoothWiFiCommand()
             saveWiFiCredentials(ssid, wifiPassword);
             Serial.println("OTA: Wi-Fi SSID saved");
             WiFi.disconnect(true, true);
+            WiFi.mode(WIFI_OFF);
             lastWiFiAttempt = 0;
         }
 
@@ -80,6 +81,7 @@ static void handleBluetoothWiFiCommand()
         saveWiFiCredentials(wifiSSID, password);
         Serial.println("OTA: Wi-Fi password saved");
         WiFi.disconnect(true, true);
+        WiFi.mode(WIFI_OFF);
         lastWiFiAttempt = 0;
         command = "";
     }
@@ -95,7 +97,8 @@ static void handleBluetoothWiFiCommand()
         otaCheckRequested = false;
         wifiSessionActive = false;
         otaSession = false;
-        WiFi.disconnect(true, true);
+        WiFi.disconnect(true);
+        WiFi.mode(WIFI_OFF);
         Serial.println("OTA: Wi-Fi disconnected by app");
         command = "";
     }
@@ -120,7 +123,8 @@ static void handleBluetoothWiFiCommand()
         otaCheckRequested = false;
         wifiSessionActive = false;
         otaSession = false;
-        WiFi.disconnect(true, true);
+        WiFi.disconnect(true);
+        WiFi.mode(WIFI_OFF);
         Serial.println("OTA: Wi-Fi credentials cleared");
         command = "";
     }
@@ -146,6 +150,7 @@ static void connectWiFi()
     Serial.println("OTA: Connecting Wi-Fi...");
     WiFi.mode(WIFI_STA);
     WiFi.begin(wifiSSID.c_str(), wifiPassword.c_str());
+    WiFi.setTxPower(WIFI_POWER_15dBm);
 }
 
 static bool isNewerBuild(int latestBuild)
@@ -389,6 +394,7 @@ static void checkForUpdate()
 
 void otaSetup()
 {
+    WiFi.mode(WIFI_OFF);
     loadWiFiCredentials();
 
     if (wifiSSID.length() == 0)
@@ -413,7 +419,8 @@ void otaLoop()
     {
         wifiSessionActive = false;
         otaSession = false;
-        WiFi.disconnect(true, true);
+        WiFi.disconnect(true);
+        WiFi.mode(WIFI_OFF);
         Serial.println("OTA: Wi-Fi disconnected after OTA check");
     }
 }
