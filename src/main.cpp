@@ -4,10 +4,15 @@
 #include "ServoManager.h"
 #include "FaceManager.h"
 #include "OTAManager.h"
+#ifndef ECHO_BLUE_LED_PIN
+#define ECHO_BLUE_LED_PIN 2
+#endif
 
 void setup()
 {
     Serial.begin(115200);
+    pinMode(ECHO_BLUE_LED_PIN, OUTPUT);
+    digitalWrite(ECHO_BLUE_LED_PIN, HIGH);
 
     bluetoothSetup();
     delay(500);
