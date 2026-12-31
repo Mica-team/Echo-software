@@ -1,13 +1,9 @@
 #include <Arduino.h>
+
 #include "BluetoothManager.h"
 #include "ServoManager.h"
 #include "FaceManager.h"
 #include "OTAManager.h"
-
-// ESP32 DevKit onboard blue LED is normally connected to GPIO 2.
-#ifndef ECHO_BLUE_LED_PIN
-#define ECHO_BLUE_LED_PIN 2
-#endif
 
 void setup()
 {
