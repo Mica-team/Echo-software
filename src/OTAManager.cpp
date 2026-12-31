@@ -6,7 +6,7 @@
 #include <Update.h>
 #include <Preferences.h>
 #include <ArduinoJson.h>
-#include <mbedtls/sha256.h>
+#include <mbedtls/md.h>
 
 #define CURRENT_VERSION "1.0.1"
 #define CURRENT_BUILD 2
@@ -204,9 +204,21 @@ static bool downloadAndFlash(const String& firmwareFile, const String& expectedS
     uint8_t buffer[1024];
     size_t written = 0;
 
-    mbedtls_sha256_context sha;
-    mbedtls_sha256_init(&sha);
-    mbedtls_sha256_starts_ret(&sha, 0);
+    // Generic Mbed TLS digest API supports incremental SHA-256 hashing.
+    mbedtls_md_context_t sha;
+    mbedtls_md_init(&sha);
+
+    const mbedtls_md_info_t* shaInfo = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+    if (shaInfo == nullptr ||
+        mbedtls_md_setup(&sha, shaInfo, 0) != 0 ||
+        mbedtls_md_starts(&sha) != 0)
+    {
+        Serial.println("OTA: SHA-256 initialization failed");
+        mbedtls_md_free(&sha);
+        Update.abort();
+        http.end();
+        return false;
+    }
 
     unsigned long lastData = millis();
 
@@ -231,12 +243,20 @@ static bool downloadAndFlash(const String& firmwareFile, const String& expectedS
             {
                 Serial.println("OTA: Flash write failed");
                 Update.abort();
-                mbedtls_sha256_free(&sha);
+                mbedtls_md_free(&sha);
                 http.end();
                 return false;
             }
 
-            mbedtls_sha256_update_ret(&sha, buffer, readBytes);
+            if (mbedtls_md_update(&sha, buffer, (size_t)readBytes) != 0)
+            {
+                Serial.println("OTA: SHA-256 update failed");
+                Update.abort();
+                mbedtls_md_free(&sha);
+                http.end();
+                return false;
+            }
+
             written += readBytes;
             lastData = millis();
 
@@ -249,7 +269,7 @@ static bool downloadAndFlash(const String& firmwareFile, const String& expectedS
             {
                 Serial.println("OTA: Download timeout");
                 Update.abort();
-                mbedtls_sha256_free(&sha);
+                mbedtls_md_free(&sha);
                 http.end();
                 return false;
             }
@@ -258,9 +278,16 @@ static bool downloadAndFlash(const String& firmwareFile, const String& expectedS
     }
 
     uint8_t digest[32];
-    mbedtls_sha256_finish_ret(&sha, digest);
-    mbedtls_sha256_free(&sha);
+    const int shaFinishResult = mbedtls_md_finish(&sha, digest);
+    mbedtls_md_free(&sha);
     http.end();
+
+    if (shaFinishResult != 0)
+    {
+        Serial.println("OTA: SHA-256 finalization failed");
+        Update.abort();
+        return false;
+    }
 
     if (written != (size_t)contentLength)
     {
