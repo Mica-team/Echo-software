@@ -3,22 +3,21 @@
 #include "ServoManager.h"
 #include "FaceManager.h"
 #include "OTAManager.h"
+
 // ESP32 DevKit onboard blue LED is normally connected to GPIO 2.
 #ifndef ECHO_BLUE_LED_PIN
 #define ECHO_BLUE_LED_PIN 2
 #endif
+
 void setup()
 {
     Serial.begin(115200);
-    
+
     bluetoothSetup();
     delay(500);
     servoSetup();
     faceSetup();
     otaSetup();
-}
-
-void loop()
 }
 
 void loop()
@@ -57,5 +56,5 @@ void loop()
         command = "";
     }
 
-       delay(20);
+    delay(20);
 }
